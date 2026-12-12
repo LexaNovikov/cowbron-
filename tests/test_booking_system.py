@@ -1,22 +1,33 @@
 from datetime import datetime
 
 import pytest
-def to_dt(time:str):
+
+
+def to_dt(time: str):
     return datetime.strptime(time, "%H:%M")
+
 
 def test_booking_system(booking_system):
     assert booking_system.bookings == {}
     assert booking_system._bookings_amount == 0
 
-@pytest.mark.parametrize("start_timing, end_timing, expected_available", [(to_dt("12:30"), to_dt("13:30"), False),
-                                                                   (to_dt("13:30"), to_dt("14:30"), True),
-                                                                   (to_dt("12:00"), to_dt("13:00"), False),
-                                                                   (to_dt("12:29"), to_dt("12:31"), False),
-                                                                   (to_dt("13:00"), to_dt("14:00"), False),
-                                                                   (to_dt("11:00"), to_dt("14:00"), False),
-                                                                   (to_dt("12:40"), to_dt("13:20"), False),
-                                                                       (to_dt("11:30"), to_dt("12:30"), True)])
-def test_is_available(start_timing, end_timing, expected_available ,bs, test_user, calibri):
+
+@pytest.mark.parametrize(
+    "start_timing, end_timing, expected_available",
+    [
+        (to_dt("12:30"), to_dt("13:30"), False),
+        (to_dt("13:30"), to_dt("14:30"), True),
+        (to_dt("12:00"), to_dt("13:00"), False),
+        (to_dt("12:29"), to_dt("12:31"), False),
+        (to_dt("13:00"), to_dt("14:00"), False),
+        (to_dt("11:00"), to_dt("14:00"), False),
+        (to_dt("12:40"), to_dt("13:20"), False),
+        (to_dt("11:30"), to_dt("12:30"), True),
+    ],
+)
+def test_is_available(
+    start_timing, end_timing, expected_available, bs, test_user, calibri
+):
     assert bs.is_available(calibri, start_timing, end_timing) == expected_available
 
 
@@ -83,6 +94,7 @@ def test_cancel_booking_permission_error(
         booking_system.cancel_booking(1, second_user)
     assert str(e.value) == "У вас недостаточно прав для отмены бронирования"
 
+
 def test_student_cannot_cancel_revoked_booking(bs, curator, test_user):
     bs.cancel_booking(1, curator)
     assert bs.bookings[1].status == "revoked"
@@ -91,6 +103,7 @@ def test_student_cannot_cancel_revoked_booking(bs, curator, test_user):
     assert str(e.value) == "Можно отменить только активное бронирование"
     assert bs.bookings[1].status == "revoked"
 
+
 def test_curator_cannot_revoke_cancelled_booking(bs, curator, test_user):
     bs.cancel_booking(1, test_user)
     assert bs.bookings[1].status == "cancelled"
@@ -98,10 +111,14 @@ def test_curator_cannot_revoke_cancelled_booking(bs, curator, test_user):
         bs.cancel_booking(1, curator)
     assert str(e.value) == "Можно отменить только активное бронирование"
     assert bs.bookings[1].status == "cancelled"
+
+
 @pytest.mark.parametrize(
     "status, role", [("cancelled", "student"), ("revoked", "curator")]
 )
-def test_cancelled_or_revoked_booking_releases_room(calibri, bs,status, role, curator, test_user, start_time, end_time):
+def test_cancelled_or_revoked_booking_releases_room(
+    calibri, bs, status, role, curator, test_user, start_time, end_time
+):
     if role == "curator":
         user = curator
     elif role == "student":

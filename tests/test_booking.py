@@ -1,5 +1,7 @@
 from datetime import datetime
+
 import pytest
+
 from src.classes.booking import Booking
 
 

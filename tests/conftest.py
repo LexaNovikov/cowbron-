@@ -1,10 +1,16 @@
+import datetime
+from unittest.mock import patch, MagicMock
+import os
+import dotenv
 import pytest
-from src.classes.user import User
-from src.classes.room import Room
+
 from src.classes.booking import Booking
 from src.classes.booking_system import BookingSystem
-import datetime
+from src.classes.room import Room
+from src.classes.user import User
+from src.database.connection import db_connect
 
+dotenv.load_dotenv()
 
 @pytest.fixture
 def test_user():
@@ -48,7 +54,6 @@ def booking_system():
     return BookingSystem()
 
 
-
 @pytest.fixture
 def start_time():
     return datetime.datetime.strptime("12:30", "%H:%M")
@@ -69,3 +74,15 @@ def bs(calibri, test_user, start_time, end_time):
     bs = BookingSystem()
     bs.create_booking(calibri, test_user, start_time, end_time)
     return bs
+
+@pytest.fixture
+def mock_cursor():
+    mock_connect = MagicMock()
+    with mock_connect.cursor() as cur:
+        yield mock_connect, cur
+
+@pytest.fixture
+def test_conn():
+    with db_connect(os.getenv("DB_NAME_TEST")) as conn:
+        yield conn
+
