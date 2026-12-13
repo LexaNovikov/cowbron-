@@ -2,15 +2,18 @@ import datetime
 import dotenv
 import os
 from psycopg import Connection
+
 file = dotenv.load_dotenv()
+from datetime import date, time
+
 db_name = os.getenv("DB_NAME")
-def to_datetime(date, time):
-    return datetime.datetime.strptime(f"{date} {time}", "%Y-%m-%d %H:%M")
 
 
-def create_booking(room_id:int, user_id:int, date: str, start: str, end: str, conn:Connection) -> int:
-    start_time = to_datetime(date, start)
-    end_time = to_datetime(date, end)
+def create_booking(
+    room_id: int, user_id: int, date: date, start: time, end: time, conn: Connection
+) -> int:
+    start_time = datetime.datetime.combine(date, start)
+    end_time = datetime.datetime.combine(date, end)
     if end_time <= start_time:
         raise ValueError("400 Bad Request: Конец бронирования должен быть позже начала")
     with conn.cursor() as cur:

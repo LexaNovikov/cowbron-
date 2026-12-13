@@ -15,4 +15,3 @@ def db_connect(db_name):
         password=os.getenv("DB_PASSWORD"),
         host=os.getenv("HOST"),
     )
-

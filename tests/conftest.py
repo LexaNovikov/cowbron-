@@ -12,6 +12,7 @@ from src.database.connection import db_connect
 
 dotenv.load_dotenv()
 
+
 @pytest.fixture
 def test_user():
     return User("Lexa", "lexa@gmail.com", "student")
@@ -75,14 +76,15 @@ def bs(calibri, test_user, start_time, end_time):
     bs.create_booking(calibri, test_user, start_time, end_time)
     return bs
 
+
 @pytest.fixture
 def mock_cursor():
     mock_connect = MagicMock()
     with mock_connect.cursor() as cur:
         yield mock_connect, cur
 
+
 @pytest.fixture
 def test_conn():
     with db_connect(os.getenv("DB_NAME_TEST")) as conn:
         yield conn
-
